@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داشبورد عملاء منصة إدارتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --surface-2: #f4f3ee;
+    --ink: #1a1a1a;
+    --ink-2: #4a4a47;
+    --ink-3: #8a8a85;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --brand: #2d5a4f;
+    --brand-soft: #e8f0ed;
+    --active: #1D9E75;
+    --inactive: #C84A4A;
+    --warn: #B97A12;
+    --warn-soft: #fdf3e0;
+    --accent: #4A3FA8;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.05);
+    --font-ar: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --font-en: 'Inter', system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --surface: #242422;
+      --surface-2: #2e2e2c;
+      --ink: #f5f5f0;
+      --ink-2: #c5c5c0;
+      --ink-3: #8a8a85;
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.14);
+      --brand: #6dbfa8;
+      --brand-soft: #1f3531;
+      --active: #4dc99a;
+      --inactive: #e26b6b;
+      --warn: #e0a850;
+      --warn-soft: #3a2f1c;
+      --accent: #8a7fd8;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 2px 8px rgba(0,0,0,0.3);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-ar);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding: 24px 20px;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  /* Header */
+  .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .hero-text h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .hero-text .sub { font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 8px; height: 8px; background: var(--active); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
+
+  .hero-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius); font-size: 13px; font-family: inherit; cursor: pointer; text-decoration: none; transition: all 0.15s; }
+  .btn:hover { background: var(--surface-2); transform: translateY(-1px); }
+  .btn-primary { background: var(--brand); color: white; border-color: var(--brand); }
+  .btn-primary:hover { background: var(--brand); opacity: 0.9; }
+  .btn-ghost { border-color: transparent; }
+  .btn-ghost:hover { background: var(--surface-2); }
+
+  /* Metric cards */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .metric:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .metric .label { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .metric .value { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; font-family: var(--font-en); }
+  .metric .unit { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+  .metric .accent-line { position: absolute; top: 0; right: 0; left: 0; height: 3px; }
+  .metric.m-active .accent-line { background: var(--active); }
+  .metric.m-inactive .accent-line { background: var(--inactive); }
+  .metric.m-total .accent-line { background: var(--brand); }
+  .metric.m-revenue .accent-line { background: var(--accent); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: var(--radius); margin-bottom: 20px; width: fit-content; }
+  .tab { padding: 8px 16px; font-size: 13px; border: none; background: transparent; color: var(--ink-2); border-radius: 8px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .tab.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-weight: 500; }
+
+  /* Grid layout */
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-sub { font-size: 12px; color: var(--ink-3); }
+
+  /* Employee list */
+  .emp-table { display: flex; flex-direction: column; }
+  .emp-head {
+    display: grid;
+    grid-template-columns: 32px 1fr 64px 64px 70px 100px;
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+  .emp-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 64px 64px 70px 100px;
+    gap: 10px;
+    padding: 14px 12px;
+    align-items: center;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  .emp-row:hover { background: var(--surface-2); }
+  .emp-row.selected { background: var(--brand-soft); }
+  .emp-row:last-child { border-bottom: none; }
+  .emp-num { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .emp-info .name { font-weight: 500; margin-bottom: 6px; }
+  .emp-bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; display: flex; }
+  .emp-bar-a { background: var(--active); }
+  .emp-bar-i { background: var(--inactive); }
+  .emp-stat { text-align: center; font-variant-numeric: tabular-nums; }
+  .emp-stat.active { color: var(--active); font-weight: 500; }
+  .emp-stat.inactive { color: var(--inactive); font-weight: 500; }
+  .emp-stat.total { font-weight: 600; font-family: var(--font-en); }
+  .emp-stat.rev { font-size: 12px; color: var(--ink-2); font-family: var(--font-en); }
+
+  /* Detail panel */
+  .detail-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--ink-3);
+    font-size: 13px;
+    min-height: 200px;
+  }
+  .detail-empty svg { margin-bottom: 12px; opacity: 0.4; }
+
+  .detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .avatar {
+    width: 44px; height: 44px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .detail-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+  .detail-email { font-size: 12px; color: var(--ink-3); font-family: var(--font-en); }
+  .close-btn { margin-inline-start: auto; background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 8px; cursor: pointer; color: var(--ink-2); display: flex; align-items: center; }
+  .close-btn:hover { background: var(--surface-2); }
+
+  .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .mini-stat { background: var(--surface-2); padding: 12px; border-radius: var(--radius); }
+  .mini-stat .lbl { font-size: 11px; color: var(--ink-3); margin-bottom: 4px; }
+  .mini-stat .val { font-size: 18px; font-weight: 600; font-family: var(--font-en); }
+  .mini-stat .val.active { color: var(--active); }
+  .mini-stat .val.inactive { color: var(--inactive); }
+
+  .warn-banner {
+    background: var(--warn-soft);
+    color: var(--warn);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Charts */
+  .chart-wrap { position: relative; width: 100%; }
+  .chart-tall { height: 460px; }
+  .chart-med { height: 240px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Sub charts grid */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 720px) { .charts-row { grid-template-columns: 1fr; } }
+
+  /* Footer */
+  .footer { text-align: center; padding: 24px 0 12px; font-size: 11px; color: var(--ink-3); }
+  .footer a { color: var(--brand); text-decoration: none; }
+
+  /* Loading */
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 60vh; flex-direction: column; gap: 12px;
+  }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--brand); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Notion embed adjustments */
+  @media (max-height: 700px) {
+    body { padding: 16px 14px; }
+    .hero { margin-bottom: 18px; }
+    .metric { padding: 14px 16px; }
+    .metric .value { font-size: 26px; }
+  }
+
+  /* Scroll bar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-text">
+      <h1>داشبورد عملاء منصة إدارتك</h1>
+      <div class="sub">
+        <span class="live-dot"></span>
+        <span>متصل بقاعدة بيانات Notion</span>
+        <span>·</span>
+        <span id="lastUpdate">آخر تحديث: اليوم</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-ghost" onclick="window.print()" title="طباعة">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+      </button>
+      <a class="btn btn-primary" href="https://www.notion.so/1f7eb88f4b81802fb985ef222cd9eeb0" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        فتح في Notion
+      </a>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric m-total">
+      <div class="accent-line"></div>
+      <div class="label">إجمالي العملاء</div>
+      <div class="value" id="mTotal">—</div>
+      <div class="unit">عميل مسجل</div>
+    </div>
+    <div class="metric m-active">
+      <div class="accent-line"></div>
+      <div class="label">عملاء نشطون</div>
+      <div class="value" id="mActive" style="color: var(--active);">—</div>
+      <div class="unit"><span id="mActivePct">—</span>% من الإجمالي</div>
+    </div>
+    <div class="metric m-inactive">
+      <div class="accent-line"></div>
+      <div class="label">غير نشطين</div>
+      <div class="value" id="mInactive" style="color: var(--inactive);">—</div>
+      <div class="unit"><span id="mInactivePct">—</span>% من الإجمالي</div>
+    </div>
+    <div class="metric m-revenue">
+      <div class="accent-line"></div>
+      <div class="label">إجمالي الإيرادات</div>
+      <div class="value" id="mRevenue">—</div>
+      <div class="unit">ريال سعودي</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-filter="all" role="tab">الكل</button>
+    <button class="tab" data-filter="Active" role="tab">النشطون</button>
+    <button class="tab" data-filter="Inactive" role="tab">غير النشطين</button>
+  </div>
+
+  <!-- Main grid -->
+  <div class="grid">
+    <!-- Employee table -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">توزيع العملاء على الموظفين</div>
+          <div class="card-sub">مرتبة حسب عدد العملاء</div>
+        </div>
+      </div>
+      <div class="emp-table">
+        <div class="emp-head">
+          <div>#</div>
+          <div>الموظف</div>
+          <div style="text-align:center;">نشط</div>
+          <div style="text-align:center;">معطل</div>
+          <div style="text-align:center;">إجمالي</div>
+          <div style="text-align:center;">إيرادات</div>
+        </div>
+        <div id="empList"></div>
+      </div>
+    </div>
+
+    <!-- Detail panel -->
+    <div class="card" id="empDetail">
+      <div class="detail-empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"></circle><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"></path></svg>
+        اختر موظفاً من القائمة لعرض تفاصيله
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribution chart -->
+  <div class="card" style="margin-bottom: 20px;">
+    <div class="card-head">
+      <div>
+        <div class="card-title" id="distTitle">رسم بياني — توزيع العملاء</div>
+        <div class="card-sub">اضغط على أي عمود لعرض التفاصيل</div>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background: var(--active);"></span>نشط</span>
+        <span><span class="sw" style="background: var(--inactive);"></span>غير نشط</span>
+      </div>
+    </div>
+    <div class="chart-wrap chart-tall">
+      <canvas id="distChart" role="img" aria-label="توزيع العملاء على الموظفين"></canvas>
+    </div>
+  </div>
+
+  <!-- Pie charts -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">توزيع نوع الباقة</div>
+          <div class="card-sub" id="pkgSub">على كامل القاعدة</div>
+        </div>
+      </div>
+      <div class="chart-wrap chart-med">
+        <canvas id="pkgChart" role="img" aria-label="توزيع الباقات"></canvas>
+      </div>
+      <div class="legend" id="pkgLegend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">توزيع نوع الاشتراك</div>
+          <div class="card-sub" id="subSub">على كامل القاعدة</div>
+        </div>
+      </div>
+      <div class="chart-wrap chart-med">
+        <canvas id="subChart" role="img" aria-label="توزيع الاشتراك"></canvas>
+      </div>
+      <div class="legend" id="subLegend"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    داشبورد عملاء منصة إدارتك ·
+    <a href="https://www.notion.so/1f7eb88f4b81802fb985ef222cd9eeb0" target="_blank" rel="noopener">قاعدة البيانات الأصلية في Notion</a>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
